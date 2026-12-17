@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校園車輛與人員查詢系統</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+      color: #fff;
+      padding: 24px 20px 64px;
+      position: relative;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: -42px auto 48px;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Search Panel */
+    .search-panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 13px 44px 13px 44px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    #searchInput::placeholder {
+      color: #94a3b8;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+      color: var(--text);
+    }
+
+    .search-hint {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* Category Tabs & Toolbar */
+    .filter-bar {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-count {
+      font-size: 0.76rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-input {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-muted);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Stats Summary */
+    .summary-strip {
+      margin: 16px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .summary-stat strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Category Badges */
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .cat-staff {
+      background: var(--primary-soft);
+      color: #1d4ed8;
+    }
+
+    .cat-volunteer {
+      background: var(--success-soft);
+      color: #047857;
+    }
+
+    .cat-club {
+      background: var(--warning-soft);
+      color: #b45309;
+    }
+
+    .cat-other {
+      background: var(--purple-soft);
+      color: #6d28d9;
+    }
+
+    /* License Plate Styling */
+    .plate-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .plate-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1.5px solid #334155;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: inset 0 -2px 0 rgba(15, 23, 42, 0.06);
+    }
+
+    .plate-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .plate-chip.secondary {
+      background: #fffbeb;
+      border-color: #b45309;
+      color: #78350f;
+    }
+
+    .plate-chip.secondary:hover {
+      background: #fef3c7;
+    }
+
+    .plate-tag {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #334155;
+      letter-spacing: 0;
+    }
+
+    .plate-chip.secondary .plate-tag {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    /* Cards View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .person-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .person-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .person-code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .pass-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.copy-msg:hover {
+      color: var(--primary);
+      border-color: #93c5fd;
+      background: var(--primary-soft);
+    }
+
+    .icon-btn.del:hover {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: var(--danger-soft);
+    }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-size: 0.84rem;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Highlight */
+    mark {
+      background: #fef08a;
+      color: #854d0e;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalIn 0.16s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.08rem;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input,
+    .field select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; }
+      .topbar { padding: 12px 0; background: none; color: #000; }
+      .topbar p, .header-actions, .search-panel, .card-actions, .no-print { display: none !important; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .card, .table-wrap { box-shadow: none; border-color: #cbd5e1; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 18px 14px 56px; }
+      .brand h1 { font-size: 1.2rem; }
+      .search-panel { padding: 14px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+            <circle cx="7" cy="17" r="2"/>
+            <path d="M9 17h6"/>
+            <circle cx="17" cy="17" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>校園車輛與人員查詢系統</h1>
+          <p>支援車牌（可免輸入連字號）、姓名、地點／組別、編號與通行證編號即時查詢</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-glass" id="addRecordBtn" type="button">＋ 新增資料</button>
+        <button class="btn btn-glass" id="exportCsvBtn" type="button">匯出 CSV</button>
+        <button class="btn btn-glass" id="backupJsonBtn" type="button">備份 JSON</button>
+        <button class="btn btn-glass" id="importJsonBtn" type="button">匯入還原</button>
+        <button class="btn btn-glass" id="printBtn" type="button">列印</button>
+        <input type="file" id="importFileInput" accept=".json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-panel" aria-label="查詢與篩選條件">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="輸入車牌號碼（如 5975、BUE5975）、姓名、班級地點（如 305、總務處）或通行證編號..."
+          />
+          <button id="clearSearchBtn" class="clear-btn" type="button" title="清除搜尋 (Esc)" aria-label="清除搜尋">&times;</button>
+        </div>
+      </div>
+
+      <div class="search-hint">
+        <span>小提示：車牌搜尋不區分大小寫、連字號與空白，支援多關鍵字以空白分隔（例：<kbd class="kbd">幼兒園 7812</kbd>）。點擊車牌即可複製。</span>
+        <span>快捷鍵：<kbd class="kbd">/</kbd> 聚焦搜尋、<kbd class="kbd">Esc</kbd> 清除</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tabs" id="categoryTabs" role="tablist" aria-label="人員類別篩選"></div>
+
+        <div class="view-controls">
+          <select id="sortSelect" class="select-input" aria-label="排序方式">
+            <option value="default">預設順序</option>
+            <option value="name">依姓名排序</option>
+            <option value="location">依地點／組別排序</option>
+            <option value="pass">依通行證編號排序</option>
+            <option value="plate">依車牌一排序</option>
+          </select>
+
+          <div class="segmented" role="group" aria-label="檢視模式">
+            <button type="button" id="viewCardsBtn" class="active">卡片</button>
+            <button type="button" id="viewTableBtn">表格</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="summary-strip">
+      <div class="summary-badges" id="summaryText"></div>
+      <div id="modifiedIndicator" style="display:none; align-items:center; gap:8px;">
+        <span style="color: var(--warning); font-size: 0.84rem; font-weight: 600;">已套用本機修改</span>
+        <button type="button" class="btn btn-outline btn-sm" id="resetDataBtn">還原原始名冊</button>
+      </div>
+    </div>
+
+    <section id="resultsContainer" aria-live="polite"></section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">新增車輛資料</h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="關閉">&times;</button>
+      </div>
+      <form id="recordForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="fCategory">類別 *</label>
+              <select id="fCategory" required>
+                <option value="教職人員">教職人員</option>
+                <option value="志工人員">志工人員</option>
+                <option value="才藝班">才藝班</option>
+                <option value="廠商與臨時">廠商與臨時</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fCode">編號</label>
+              <input id="fCode" type="text" placeholder="例：095" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="fName">姓名 / 名稱 *</label>
+              <input id="fName" type="text" required placeholder="請輸入姓名或名稱" />
+            </div>
+            <div class="field">
+              <label for="fLocation">地點 / 組別 / 班別</label>
+              <input id="fLocation" type="text" placeholder="例：總務處、305、故事組" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="fPlate1">車牌一 *</label>
+              <input id="fPlate1" type="text" required placeholder="例：ABC-1234" />
+            </div>
+            <div class="field">
+              <label for="fPlate2">車牌二（選填）</label>
+              <input id="fPlate2" type="text" placeholder="例：XYZ-5678" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fPassNo">通行證編號（選填）</label>
+            <input id="fPassNo" type="text" placeholder="例：226、311" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存資料</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 原始資料（完整 130 筆：教職人員 90、志工人員 25、廠商與臨時 5、才藝班 10）
+    // =========================================================================
+    const INITIAL_DATA = [
+      // --- 教職人員 (90 筆) ---
+      { id: "staff-1", category: "教職人員", sourceSheet: "教職人員", code: "001", name: "方建良", location: "校長室", plate1: "2018-NU", plate2: "", passNo: "" },
+      { id: "staff-2", category: "教職人員", sourceSheet: "教職人員", code: "002", name: "楊淇銘", location: "總務處-事務", plate1: "4378-V2", plate2: "BUE-5975", passNo: "" },
+      { id: "staff-3", category: "教職人員", sourceSheet: "教職人員", code: "003", name: "黃子軒", location: "總務處-主任", plate1: "3S-9869", plate2: "D5-8802", passNo: "" },
+      { id: "staff-4", category: "教職人員", sourceSheet: "教職人員", code: "004", name: "謝佳霓", location: "人事室", plate1: "9711-JK", plate2: "", passNo: "" },
+      { id: "staff-5", category: "教職人員", sourceSheet: "教職人員", code: "005", name: "張依靜", location: "教務處-電腦", plate1: "AHW-3571", plate2: "", passNo: "" },
+      { id: "staff-6", category: "教職人員", sourceSheet: "教職人員", code: "006", name: "呂依潔", location: "幼稚園", plate1: "AAT-8011", plate2: "", passNo: "" },
+      { id: "staff-7", category: "教職人員", sourceSheet: "教職人員", code: "007", name: "黃素鈺", location: "學務處-活動", plate1: "3651-G7", plate2: "NNP-2796", passNo: "" },
+      { id: "staff-8", category: "教職人員", sourceSheet: "教職人員", code: "008", name: "陳秀雲", location: "教務處-註冊", plate1: "ARV-0591", plate2: "", passNo: "" },
+      { id: "staff-9", category: "教職人員", sourceSheet: "教職人員", code: "009", name: "許淑祉", location: "學務處-主任", plate1: "1016-UV", plate2: "BUD-1386", passNo: "" },
+      { id: "staff-10", category: "教職人員", sourceSheet: "教職人員", code: "010", name: "吳世雄", location: "510", plate1: "AJQ-2287", plate2: "AWU-9215", passNo: "" },
+      { id: "staff-11", category: "教職人員", sourceSheet: "教職人員", code: "011", name: "洪明訓", location: "總務處", plate1: "BAN-3875", plate2: "", passNo: "" },
+      { id: "staff-12", category: "教職人員", sourceSheet: "教職人員", code: "012", name: "葉宗豪", location: "學務處-衛生", plate1: "2926-V2", plate2: "", passNo: "" },
+      { id: "staff-13", category: "教職人員", sourceSheet: "教職人員", code: "013", name: "葉美欣", location: "健康中心", plate1: "BEC-6369", plate2: "", passNo: "" },
+      { id: "staff-14", category: "教職人員", sourceSheet: "教職人員", code: "014", name: "林育祺", location: "輔導室", plate1: "AZP-5096", plate2: "RFH-5316", passNo: "" },
+      { id: "staff-15", category: "教職人員", sourceSheet: "教職人員", code: "015", name: "黃美華", location: "207", plate1: "BUB-8150", plate2: "", passNo: "" },
+      { id: "staff-16", category: "教職人員", sourceSheet: "教職人員", code: "016", name: "李秀真", location: "206", plate1: "9971-NU", plate2: "", passNo: "" },
+      { id: "staff-17", category: "教職人員", sourceSheet: "教職人員", code: "017", name: "鄭文勝", location: "自然", plate1: "7696-QP", plate2: "", passNo: "" },
+      { id: "staff-18", category: "教職人員", sourceSheet: "教職人員", code: "018", name: "王瓊儀", location: "203", plate1: "7258-XL", plate2: "", passNo: "" },
+      { id: "staff-19", category: "教職人員", sourceSheet: "教職人員", code: "019", name: "羅衣汝", location: "305", plate1: "ARQ5031", plate2: "", passNo: "" },
+      { id: "staff-20", category: "教職人員", sourceSheet: "教職人員", code: "020", name: "何家儀", location: "202", plate1: "BMS-1301", plate2: "AKR-9830", passNo: "" },
+      { id: "staff-21", category: "教職人員", sourceSheet: "教職人員", code: "021", name: "黃幸慈", location: "301", plate1: "BDA-1722", plate2: "", passNo: "" },
+      { id: "staff-22", category: "教職人員", sourceSheet: "教職人員", code: "022", name: "陳怡汝", location: "308", plate1: "7835-XW", plate2: "BTF-3750", passNo: "" },
+      { id: "staff-23", category: "教職人員", sourceSheet: "教職人員", code: "023", name: "葉家豪", location: "508", plate1: "BHS-7513", plate2: "", passNo: "" },
+      { id: "staff-24", category: "教職人員", sourceSheet: "教職人員", code: "024", name: "黃玟鳳", location: "科任", plate1: "EAE-5560", plate2: "", passNo: "" },
+      { id: "staff-25", category: "教職人員", sourceSheet: "教職人員", code: "025", name: "黃宜錚", location: "106", plate1: "9135-JB", plate2: "ACP-1285", passNo: "" },
+      { id: "staff-26", category: "教職人員", sourceSheet: "教職人員", code: "026", name: "林郁芬", location: "社會", plate1: "3062-V5", plate2: "AMG-5180", passNo: "" },
+      { id: "staff-27", category: "教職人員", sourceSheet: "教職人員", code: "027", name: "徐心怡", location: "107", plate1: "BDF-3992", plate2: "AMK-8321", passNo: "" },
+      { id: "staff-28", category: "教職人員", sourceSheet: "教職人員", code: "028", name: "巫翊菱", location: "401", plate1: "BMQ-5963", plate2: "", passNo: "" },
+      { id: "staff-29", category: "教職人員", sourceSheet: "教職人員", code: "029", name: "許峻祥", location: "體育", plate1: "BYW-7622", plate2: "", passNo: "" },
+      { id: "staff-30", category: "教職人員", sourceSheet: "教職人員", code: "030", name: "曾莉雅", location: "403", plate1: "BMP-5380", plate2: "BUB-1318", passNo: "" },
+      { id: "staff-31", category: "教職人員", sourceSheet: "教職人員", code: "031", name: "陳冠仲", location: "404", plate1: "BQB-9292", plate2: "", passNo: "" },
+      { id: "staff-32", category: "教職人員", sourceSheet: "教職人員", code: "032", name: "林慧珊", location: "405", plate1: "AQR-7682", plate2: "", passNo: "" },
+      { id: "staff-33", category: "教職人員", sourceSheet: "教職人員", code: "033", name: "蘇麗盆", location: "406", plate1: "7222-V2", plate2: "CAE-2520", passNo: "" },
+      { id: "staff-34", category: "教職人員", sourceSheet: "教職人員", code: "034", name: "黃俊偉", location: "407", plate1: "AZK-0336", plate2: "", passNo: "" },
+      { id: "staff-35", category: "教職人員", sourceSheet: "教職人員", code: "035", name: "許峻祥", location: "健體", plate1: "ATW-6231", plate2: "BJM-9252", passNo: "" },
+      { id: "staff-36", category: "教職人員", sourceSheet: "教職人員", code: "036", name: "侯明良", location: "302", plate1: "6582-GK", plate2: "BYU-6582", passNo: "" },
+      { id: "staff-37", category: "教職人員", sourceSheet: "教職人員", code: "037", name: "楊東裕", location: "303", plate1: "AME-1635", plate2: "", passNo: "" },
+      { id: "staff-38", category: "教職人員", sourceSheet: "教職人員", code: "038", name: "方鳳吟", location: "411", plate1: "BEY-6729", plate2: "", passNo: "" },
+      { id: "staff-39", category: "教職人員", sourceSheet: "教職人員", code: "039", name: "梁宜霖", location: "307", plate1: "0618-SW", plate2: "BDB-1811", passNo: "" },
+      { id: "staff-40", category: "教職人員", sourceSheet: "教職人員", code: "040", name: "姚孟佑", location: "304", plate1: "QP-9928", plate2: "ARB-9928", passNo: "" },
+      { id: "staff-41", category: "教職人員", sourceSheet: "教職人員", code: "041", name: "徐明毅", location: "603", plate1: "1269-GF", plate2: "", passNo: "" },
+      { id: "staff-42", category: "教職人員", sourceSheet: "教職人員", code: "042", name: "賴冠竹", location: "604", plate1: "ARV-5199", plate2: "BQJ-6865", passNo: "" },
+      { id: "staff-43", category: "教職人員", sourceSheet: "教職人員", code: "043", name: "鄭凱元", location: "606", plate1: "BDL-5663", plate2: "", passNo: "" },
+      { id: "staff-44", category: "教職人員", sourceSheet: "教職人員", code: "045", name: "鄭佳蓉", location: "609", plate1: "BAX-6328", plate2: "", passNo: "" },
+      { id: "staff-45", category: "教職人員", sourceSheet: "教職人員", code: "046", name: "吳俐璇", location: "608", plate1: "AQL-3826", plate2: "", passNo: "" },
+      { id: "staff-46", category: "教職人員", sourceSheet: "教職人員", code: "047", name: "劉香微", location: "108", plate1: "AUG-1213", plate2: "", passNo: "" },
+      { id: "staff-47", category: "教職人員", sourceSheet: "教職人員", code: "048", name: "王宗興", location: "502", plate1: "8529-E7", plate2: "", passNo: "" },
+      { id: "staff-48", category: "教職人員", sourceSheet: "教職人員", code: "049", name: "陳儒霖", location: "503", plate1: "YW-3613", plate2: "", passNo: "" },
+      { id: "staff-49", category: "教職人員", sourceSheet: "教職人員", code: "050", name: "蔡佳男", location: "402", plate1: "BMT-8028", plate2: "", passNo: "" },
+      { id: "staff-50", category: "教職人員", sourceSheet: "教職人員", code: "051", name: "蘇首銘", location: "410", plate1: "BJL-7687", plate2: "", passNo: "" },
+      { id: "staff-51", category: "教職人員", sourceSheet: "教職人員", code: "052", name: "陳眉期", location: "205", plate1: "AKD-5959", plate2: "BFK-2299", passNo: "" },
+      { id: "staff-52", category: "教職人員", sourceSheet: "教職人員", code: "053", name: "張盈瑩", location: "學務處-生教", plate1: "AHS-1161", plate2: "", passNo: "" },
+      { id: "staff-53", category: "教職人員", sourceSheet: "教職人員", code: "054", name: "戴秀梅", location: "午餐中心", plate1: "AWT-9680", plate2: "", passNo: "" },
+      { id: "staff-54", category: "教職人員", sourceSheet: "教職人員", code: "055", name: "許瑛珍", location: "自然", plate1: "AFT-8296", plate2: "ARD-3057", passNo: "" },
+      { id: "staff-55", category: "教職人員", sourceSheet: "教職人員", code: "056", name: "吳玉燕", location: "幼兒園", plate1: "AZE-3656", plate2: "", passNo: "" },
+      { id: "staff-56", category: "教職人員", sourceSheet: "教職人員", code: "057", name: "陳麗如", location: "幼兒園", plate1: "7812-WX", plate2: "", passNo: "" },
+      { id: "staff-57", category: "教職人員", sourceSheet: "教職人員", code: "058", name: "湯家怡", location: "幼兒園", plate1: "BYV-0182", plate2: "", passNo: "" },
+      { id: "staff-58", category: "教職人員", sourceSheet: "教職人員", code: "059", name: "謝依玲", location: "幼兒園", plate1: "ARE-5808", plate2: "", passNo: "" },
+      { id: "staff-59", category: "教職人員", sourceSheet: "教職人員", code: "060", name: "施任文", location: "102", plate1: "BHY-1251", plate2: "CBW-3298", passNo: "" },
+      { id: "staff-60", category: "教職人員", sourceSheet: "教職人員", code: "061", name: "蔡維倫", location: "科任", plate1: "3916-YH", plate2: "5815-UG", passNo: "" },
+      { id: "staff-61", category: "教職人員", sourceSheet: "教職人員", code: "062", name: "覃碩華", location: "科任", plate1: "AMA-8316", plate2: "BJU-2552", passNo: "" },
+      { id: "staff-62", category: "教職人員", sourceSheet: "教職人員", code: "063", name: "鄭涵曦", location: "科任", plate1: "AFT-3701", plate2: "", passNo: "" },
+      { id: "staff-63", category: "教職人員", sourceSheet: "教職人員", code: "064", name: "謝淑惠", location: "科任", plate1: "6112-V2", plate2: "", passNo: "" },
+      { id: "staff-64", category: "教職人員", sourceSheet: "教職人員", code: "065", name: "陳惠怡", location: "科任", plate1: "AVD-3361", plate2: "N8-2637", passNo: "" },
+      { id: "staff-65", category: "教職人員", sourceSheet: "教職人員", code: "066", name: "陳怡采", location: "科任", plate1: "AHX-8910", plate2: "AQL-2880", passNo: "" },
+      { id: "staff-66", category: "教職人員", sourceSheet: "教職人員", code: "067", name: "張家甄", location: "109", plate1: "BMU-5528", plate2: "BWZ-2971", passNo: "" },
+      { id: "staff-67", category: "教職人員", sourceSheet: "教職人員", code: "068", name: "蔡漢誠", location: "科任", plate1: "8J-2293", plate2: "BUU-5381", passNo: "" },
+      { id: "staff-68", category: "教職人員", sourceSheet: "教職人員", code: "069", name: "張雅敏", location: "英語", plate1: "BEX-0650", plate2: "", passNo: "" },
+      { id: "staff-69", category: "教職人員", sourceSheet: "教職人員", code: "070", name: "王俐喬", location: "英語", plate1: "BMY-3082", plate2: "", passNo: "" },
+      { id: "staff-70", category: "教職人員", sourceSheet: "教職人員", code: "071", name: "蕭凱亭", location: "英語", plate1: "AVL-9295", plate2: "BUL-2290", passNo: "" },
+      { id: "staff-71", category: "教職人員", sourceSheet: "教職人員", code: "072", name: "袁蜀賢", location: "英語", plate1: "2455-DS", plate2: "BUC-2298", passNo: "" },
+      { id: "staff-72", category: "教職人員", sourceSheet: "教職人員", code: "073", name: "江昭儀", location: "健康中心", plate1: "AHU-5206", plate2: "9615-LF", passNo: "" },
+      { id: "staff-73", category: "教職人員", sourceSheet: "教職人員", code: "074", name: "郭宏信", location: "專輔", plate1: "AJZ-1700", plate2: "ANL-9623", passNo: "" },
+      { id: "staff-74", category: "教職人員", sourceSheet: "教職人員", code: "075", name: "陳思宇", location: "學前", plate1: "BHV-1511", plate2: "", passNo: "" },
+      { id: "staff-75", category: "教職人員", sourceSheet: "教職人員", code: "076", name: "郭庭瑋", location: "505", plate1: "BMR-3817", plate2: "", passNo: "" },
+      { id: "staff-76", category: "教職人員", sourceSheet: "教職人員", code: "077", name: "蔡玄晰", location: "學前", plate1: "AVM-9911", plate2: "BRM-9991", passNo: "" },
+      { id: "staff-77", category: "教職人員", sourceSheet: "教職人員", code: "079", name: "邱靖雅", location: "409", plate1: "AMG-3782", plate2: "BPY-6630", passNo: "" },
+      { id: "staff-78", category: "教職人員", sourceSheet: "教職人員", code: "080", name: "林緯婷", location: "藝文辦公室", plate1: "9279-Q8", plate2: "", passNo: "" },
+      { id: "staff-79", category: "教職人員", sourceSheet: "教職人員", code: "081", name: "陳玥樺", location: "特教", plate1: "AHU-1676", plate2: "", passNo: "" },
+      { id: "staff-80", category: "教職人員", sourceSheet: "教職人員", code: "082", name: "廖敏君", location: "藝文辦公室", plate1: "AFT-5686", plate2: "ARW-8016", passNo: "" },
+      { id: "staff-81", category: "教職人員", sourceSheet: "教職人員", code: "083", name: "盧佳翎", location: "506", plate1: "BHX-3208", plate2: "BMP-1631", passNo: "" },
+      { id: "staff-82", category: "教職人員", sourceSheet: "教職人員", code: "085", name: "馬玉玲", location: "藝文", plate1: "BEX-1815", plate2: "", passNo: "" },
+      { id: "staff-83", category: "教職人員", sourceSheet: "教職人員", code: "086", name: "蘇惠美", location: "204", plate1: "BTH-9806", plate2: "2476-WQ", passNo: "" },
+      { id: "staff-84", category: "教職人員", sourceSheet: "教職人員", code: "088", name: "蘇映竹", location: "廚房", plate1: "ASW-0201", plate2: "", passNo: "" },
+      { id: "staff-85", category: "教職人員", sourceSheet: "教職人員", code: "089", name: "高淑華", location: "合作社", plate1: "BQB-0827", plate2: "0292-ZL", passNo: "" },
+      { id: "staff-86", category: "教職人員", sourceSheet: "教職人員", code: "090", name: "戴偉晉", location: "學務處(安順館)", plate1: "9317-J2", plate2: "ANP-5920", passNo: "" },
+      { id: "staff-87", category: "教職人員", sourceSheet: "教職人員", code: "091", name: "卓祺斌", location: "602", plate1: "BTG-3560", plate2: "", passNo: "" },
+      { id: "staff-88", category: "教職人員", sourceSheet: "教職人員", code: "092", name: "黃復琳", location: "507", plate1: "AVG-5089", plate2: "", passNo: "" },
+      { id: "staff-89", category: "教職人員", sourceSheet: "教職人員", code: "093", name: "周玉婷", location: "英語3", plate1: "BTW-5127", plate2: "", passNo: "" },
+      { id: "staff-90", category: "教職人員", sourceSheet: "教職人員", code: "094", name: "洪晶晶", location: "印尼語", plate1: "BTZ-1573", plate2: "", passNo: "" },
+
+      // --- 志工人員 (25 筆) ---
+      { id: "vol-1", category: "志工人員", sourceSheet: "志工人員", code: "001", name: "賴衣宸", location: "故事組", plate1: "2892-SR", plate2: "", passNo: "201" },
+      { id: "vol-2", category: "志工人員", sourceSheet: "志工人員", code: "002", name: "李惠子", location: "圖書組", plate1: "BYZ-1088", plate2: "", passNo: "202" },
+      { id: "vol-3", category: "志工人員", sourceSheet: "志工人員", code: "003", name: "曾秀鈴", location: "故事組", plate1: "708-LWT", plate2: "", passNo: "203" },
+      { id: "vol-4", category: "志工人員", sourceSheet: "志工人員", code: "004", name: "莊秋麗", location: "課輔組", plate1: "AQQ-5326", plate2: "", passNo: "204" },
+      { id: "vol-5", category: "志工人員", sourceSheet: "志工人員", code: "005", name: "黃洛捷", location: "故事組", plate1: "BRZ-5787", plate2: "", passNo: "205" },
+      { id: "vol-6", category: "志工人員", sourceSheet: "志工人員", code: "006", name: "林姿涵", location: "故事組", plate1: "ARZ-7736", plate2: "", passNo: "206" },
+      { id: "vol-7", category: "志工人員", sourceSheet: "志工人員", code: "007", name: "陳雅君", location: "圖書組", plate1: "BUC-0566", plate2: "AWU-8668", passNo: "207" },
+      { id: "vol-8", category: "志工人員", sourceSheet: "志工人員", code: "008", name: "邱淑嬌", location: "圖書組", plate1: "3269-JY", plate2: "", passNo: "209" },
+      { id: "vol-9", category: "志工人員", sourceSheet: "志工人員", code: "009", name: "賴玟靜", location: "故事組", plate1: "BMT-9808", plate2: "", passNo: "210" },
+      { id: "vol-10", category: "志工人員", sourceSheet: "志工人員", code: "010", name: "蘇玟分", location: "故事組", plate1: "BTF-3872", plate2: "", passNo: "211" },
+      { id: "vol-11", category: "志工人員", sourceSheet: "志工人員", code: "011", name: "陳燕萍", location: "故事組", plate1: "BYS-0529", plate2: "", passNo: "212" },
+      { id: "vol-12", category: "志工人員", sourceSheet: "志工人員", code: "012", name: "郭祐禎", location: "", plate1: "APX-6990", plate2: "", passNo: "213" },
+      { id: "vol-13", category: "志工人員", sourceSheet: "志工人員", code: "013", name: "常愛", location: "故事組", plate1: "ACK-6189", plate2: "", passNo: "215" },
+      { id: "vol-14", category: "志工人員", sourceSheet: "志工人員", code: "014", name: "何金蘭", location: "圖書組", plate1: "BUE-6157", plate2: "", passNo: "216" },
+      { id: "vol-15", category: "志工人員", sourceSheet: "志工人員", code: "015", name: "吳心蘋", location: "圖書組", plate1: "AML8309", plate2: "", passNo: "217" },
+      { id: "vol-16", category: "志工人員", sourceSheet: "志工人員", code: "016", name: "蔡宜靜", location: "圖書組", plate1: "BHV-8997", plate2: "", passNo: "218" },
+      { id: "vol-17", category: "志工人員", sourceSheet: "志工人員", code: "017", name: "邱玉雪", location: "課輔組", plate1: "BDQ-3963", plate2: "", passNo: "208" },
+      { id: "vol-18", category: "志工人員", sourceSheet: "志工人員", code: "018", name: "郭荃詠", location: "圖書組", plate1: "BCM-6967", plate2: "", passNo: "214" },
+      { id: "vol-19", category: "志工人員", sourceSheet: "志工人員", code: "019", name: "陳韻安", location: "", plate1: "9922-E6", plate2: "", passNo: "219" },
+      { id: "vol-20", category: "志工人員", sourceSheet: "志工人員", code: "020", name: "吳岱華", location: "圖書組", plate1: "2436-XR", plate2: "", passNo: "220" },
+      { id: "vol-21", category: "志工人員", sourceSheet: "志工人員", code: "021", name: "陳盈如", location: "圖書組", plate1: "BMY-6022", plate2: "", passNo: "221" },
+      { id: "vol-22", category: "志工人員", sourceSheet: "志工人員", code: "022", name: "楊佳芳", location: "故事組", plate1: "BDA-7662", plate2: "", passNo: "222" },
+      { id: "vol-23", category: "志工人員", sourceSheet: "志工人員", code: "023", name: "程ㄧ珍", location: "故事組", plate1: "AZP-3326", plate2: "", passNo: "223" },
+      { id: "vol-24", category: "志工人員", sourceSheet: "志工人員", code: "024", name: "葉亞琴", location: "故事組", plate1: "BHX-5920", plate2: "BUD-5930", passNo: "224" },
+      { id: "vol-25", category: "志工人員", sourceSheet: "志工人員", code: "025", name: "許珮琪", location: "故事組", plate1: "AUT-7569", plate2: "", passNo: "225" },
+
+      // --- 廠商與臨時 (5 筆，原列於志工人員工作表下方) ---
+      { id: "other-1", category: "廠商與臨時", sourceSheet: "志工人員", code: "001", name: "廠商", location: "廠商車輛", plate1: "BQA-5939", plate2: "", passNo: "" },
+      { id: "other-2", category: "廠商與臨時", sourceSheet: "志工人員", code: "002", name: "廠商", location: "廠商車輛", plate1: "BSQ-1187", plate2: "", passNo: "" },
+      { id: "other-3", category: "廠商與臨時", sourceSheet: "志工人員", code: "003", name: "廠商", location: "廠商車輛", plate1: "BSQ-1263", plate2: "", passNo: "" },
+      { id: "other-4", category: "廠商與臨時", sourceSheet: "志工人員", code: "004", name: "廠商", location: "廠商車輛", plate1: "1165-NR", plate2: "", passNo: "" },
+      { id: "other-5", category: "廠商與臨時", sourceSheet: "志工人員", code: "001", name: "學生", location: "身障臨時用", plate1: "AVG-0770", plate2: "", passNo: "" },
+
+      // --- 才藝班 (10 筆) ---
+      { id: "club-1", category: "才藝班", sourceSheet: "才藝班", code: "1", name: "蕭伍宏", location: "遊戲初階班", plate1: "1726-K8", plate2: "", passNo: "301" },
+      { id: "club-2", category: "才藝班", sourceSheet: "才藝班", code: "2", name: "吳育庭", location: "羊毛氈戳戳樂", plate1: "6W-6110", plate2: "", passNo: "302" },
+      { id: "club-3", category: "才藝班", sourceSheet: "才藝班", code: "3", name: "姚藹珊", location: "繪畫黏土", plate1: "ACK-5337", plate2: "", passNo: "303" },
+      { id: "club-4", category: "才藝班", sourceSheet: "才藝班", code: "4", name: "黃淑淵", location: "兒童彩繪", plate1: "AVM-6353", plate2: "", passNo: "304" },
+      { id: "club-5", category: "才藝班", sourceSheet: "才藝班", code: "5", name: "沈坊語", location: "週五圍棋", plate1: "BUE-9355", plate2: "", passNo: "305" },
+      { id: "club-6", category: "才藝班", sourceSheet: "才藝班", code: "6", name: "梁建行", location: "作文", plate1: "BDE-1918", plate2: "4705-Q8", passNo: "306" },
+      { id: "club-7", category: "才藝班", sourceSheet: "才藝班", code: "7", name: "陳文如", location: "未來科學-AI機器人", plate1: "AQM-6880", plate2: "", passNo: "307" },
+      { id: "club-8", category: "才藝班", sourceSheet: "才藝班", code: "8", name: "黃慶祥", location: "跆拳道", plate1: "BHX-0353", plate2: "", passNo: "308" },
+      { id: "club-9", category: "才藝班", sourceSheet: "才藝班", code: "9", name: "周修賢", location: "才藝班", plate1: "AXS-2175", plate2: "", passNo: "309" },
+      { id: "club-10", category: "才藝班", sourceSheet: "才藝班", code: "10", name: "李明謙", location: "社團老師", plate1: "BVY-8619", plate2: "", passNo: "310" }
+    ];
+
+    const STORAGE_KEY = "campus_vehicle_lookup_data_v1";
+    const CATEGORIES = ["全部", "教職人員", "志工人員", "才藝班", "廠商與臨時"];
+
+    // State
+    let records = loadRecords();
+    let activeCategory = "全部";
+    let searchQuery = "";
+    let sortMode = "default";
+    let viewMode = window.innerWidth < 768 ? "cards" : "cards";
+
+    // DOM Elements
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const categoryTabs = document.getElementById("categoryTabs");
+    const sortSelect = document.getElementById("sortSelect");
+    const viewCardsBtn = document.getElementById("viewCardsBtn");
+    const viewTableBtn = document.getElementById("viewTableBtn");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const summaryText = document.getElementById("summaryText");
+    const modifiedIndicator = document.getElementById("modifiedIndicator");
+    const resetDataBtn = document.getElementById("resetDataBtn");
+
+    // Modal DOM
+    const recordModal = document.getElementById("recordModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const recordForm = document.getElementById("recordForm");
+    const editIdInput = document.getElementById("editId");
+    const fCategory = document.getElementById("fCategory");
+    const fCode = document.getElementById("fCode");
+    const fName = document.getElementById("fName");
+    const fLocation = document.getElementById("fLocation");
+    const fPlate1 = document.getElementById("fPlate1");
+    const fPlate2 = document.getElementById("fPlate2");
+    const fPassNo = document.getElementById("fPassNo");
+
+    // Toast
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("讀取本機資料失敗，將使用原始名冊", e);
+      }
+      return INITIAL_DATA.map(r => ({ ...r }));
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        showToast("無法寫入瀏覽器儲存空間");
+      }
+      updateModifiedIndicator();
+    }
+
+    function isModified() {
+      return localStorage.getItem(STORAGE_KEY) !== null;
+    }
+
+    function updateModifiedIndicator() {
+      modifiedIndicator.style.display = isModified() ? "flex" : "none";
+    }
+
+    // 正規化文字（搜尋比對用）：轉小寫、注音 ㄧ 轉 一
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/ㄧ/g, "一")
+        .trim();
+    }
+
+    // 正規化車牌（去除連字號與空白，轉大寫）
+    function normalizePlate(str) {
+      return String(str || "")
+        .replace(/[-\s]/g, "")
+        .toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // 高亮文字（支援一般文字與忽略連字號的車牌高亮）
+    function highlightText(text, tokens, isPlate = false) {
+      const safe = escapeHtml(text);
+      if (!safe || tokens.length === 0) return safe;
+
+      let result = safe;
+      if (isPlate) {
+        // 針對每個 token 在保留連字號的車牌字串中高亮對應字元
+        const raw = String(text);
+        const mask = new Array(raw.length).fill(false);
+        const cleanChars = [];
+        const indexMap = [];
+        for (let i = 0; i < raw.length; i++) {
+          if (raw[i] !== "-" && raw[i] !== " ") {
+            cleanChars.push(raw[i].toUpperCase());
+            indexMap.push(i);
+          }
+        }
+        const cleanStr = cleanChars.join("");
+
+        for (const t of tokens) {
+          const ct = normalizePlate(t);
+          if (!ct) continue;
+          let pos = cleanStr.indexOf(ct);
+          while (pos !== -1) {
+            for (let k = pos; k < pos + ct.length; k++) {
+              mask[indexMap[k]] = true;
+            }
+            pos = cleanStr.indexOf(ct, pos + 1);
+          }
+        }
+
+        let out = "";
+        let inMark = false;
+        for (let i = 0; i < raw.length; i++) {
+          if (mask[i] && !inMark) {
+            out += "<mark>";
+            inMark = true;
+          } else if (!mask[i] && inMark) {
+            out += "</mark>";
+            inMark = false;
+          }
+          out += escapeHtml(raw[i]);
+        }
+        if (inMark) out += "</mark>";
+        return out;
+      }
+
+      // 一般文字高亮（同時兼容 一 / ㄧ）
+      const patterns = tokens
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => escapeRegex(t).replace(/[一ㄧ]/g, "[一ㄧ]"));
+      if (patterns.length === 0) return safe;
+
+      const regex = new RegExp(`(${patterns.join("|")})`, "gi");
+      result = safe.replace(regex, "<mark>$1</mark>");
+      return result;
+    }
+
+    function matchesQuery(rec, tokens) {
+      if (tokens.length === 0) return true;
+
+      const textHaystack = normalizeText(
+        [rec.category, rec.code, rec.name, rec.location, rec.plate1, rec.plate2, rec.passNo].join(" ")
+      );
+      const plate1Norm = normalizePlate(rec.plate1);
+      const plate2Norm = normalizePlate(rec.plate2);
+
+      return tokens.every(token => {
+        const normToken = normalizeText(token);
+        const plateToken = normalizePlate(token);
+        if (textHaystack.includes(normToken)) return true;
+        if (plateToken && (plate1Norm.includes(plateToken) || plate2Norm.includes(plateToken))) return true;
+        return false;
+      });
+    }
+
+    function getCategoryBadgeClass(cat) {
+      switch (cat) {
+        case "教職人員": return "cat-staff";
+        case "志工人員": return "cat-volunteer";
+        case "才藝班": return "cat-club";
+        default: return "cat-other";
+      }
+    }
+
+    function getFilteredRecords() {
+      const tokens = searchQuery.trim().split(/\s+/).filter(Boolean);
+      let list = records.filter(rec => {
+        if (activeCategory !== "全部" && rec.category !== activeCategory) return false;
+        return matchesQuery(rec, tokens);
+      });
+
+      if (sortMode === "name") {
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"));
+      } else if (sortMode === "location") {
+        list = [...list].sort((a, b) => (a.location || "～").localeCompare(b.location || "～", "zh-Hant"));
+      } else if (sortMode === "pass") {
+        list = [...list].sort((a, b) => {
+          const pa = a.passNo ? parseInt(a.passNo, 10) : 999999;
+          const pb = b.passNo ? parseInt(b.passNo, 10) : 999999;
+          return pa - pb;
+        });
+      } else if (sortMode === "plate") {
+        list = [...list].sort((a, b) => normalizePlate(a.plate1).localeCompare(normalizePlate(b.plate1)));
+      }
+
+      return { list, tokens };
+    }
+
+    function renderTabs() {
+      const tokens = searchQuery.trim().split(/\s+/).filter(Boolean);
+      const counts = {};
+      CATEGORIES.forEach(cat => (counts[cat] = 0));
+
+      records.forEach(rec => {
+        if (matchesQuery(rec, tokens)) {
+          counts["全部"]++;
+          if (counts[rec.category] !== undefined) counts[rec.category]++;
+        }
+      });
+
+      categoryTabs.innerHTML = CATEGORIES.map(cat => `
+        <button
+          type="button"
+          class="tab-btn ${activeCategory === cat ? "active" : ""}"
+          data-cat="${escapeHtml(cat)}"
+          role="tab"
+          aria-selected="${activeCategory === cat}"
+        >
+          <span>${escapeHtml(cat)}</span>
+          <span class="tab-count">${counts[cat]}</span>
+        </button>
+      `).join("");
+
+      categoryTabs.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          render();
+        });
+      });
+    }
+
+    function countPlates(list) {
+      return list.reduce((sum, r) => sum + (r.plate1 ? 1 : 0) + (r.plate2 ? 1 : 0), 0);
+    }
+
+    function renderSummary(list) {
+      const totalPeople = records.length;
+      const totalPlates = countPlates(records);
+      const shownPeople = list.length;
+      const shownPlates = countPlates(list);
+
+      summaryText.innerHTML = `
+        <span class="summary-stat">顯示 <strong>${shownPeople}</strong> 筆資料（共 <strong>${shownPlates}</strong> 輛車）</span>
+        <span class="summary-stat" style="color:var(--text-muted)">｜ 總名冊：${totalPeople} 筆 ／ ${totalPlates} 輛車</span>
+      `;
+    }
+
+    async function copyToClipboard(text, message) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(message || `已複製：${text}`);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(message || `已複製：${text}`);
+      }
+    }
+
+    function buildNotifyMessage(rec) {
+      const loc = rec.location ? `${rec.location} ` : "";
+      const plates = [rec.plate1, rec.plate2].filter(Boolean).join(" / ");
+      const pass = rec.passNo ? `（通行證：${rec.passNo}）` : "";
+      return `【校園車輛通知】請 ${rec.category} ${loc}${rec.name}${pass}，車牌 ${plates}，麻煩協助聯繫或移車，謝謝！`;
+    }
+
+    function renderPlatesHtml(rec, tokens) {
+      let html = `<div class="plate-list">`;
+      if (rec.plate1) {
+        html += `
+          <button type="button" class="plate-chip" data-copy-plate="${escapeHtml(rec.plate1)}" title="點擊複製車牌一">
+            <span class="plate-tag">車1</span>
+            <span>${highlightText(rec.plate1, tokens, true)}</span>
+          </button>
+        `;
+      }
+      if (rec.plate2) {
+        html += `
+          <button type="button" class="plate-chip secondary" data-copy-plate="${escapeHtml(rec.plate2)}" title="點擊複製車牌二">
+            <span class="plate-tag">車2</span>
+            <span>${highlightText(rec.plate2, tokens, true)}</span>
+          </button>
+        `;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderResults(list, tokens) {
+      if (list.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>查無符合條件的車輛或人員資料</h3>
+            <p>請嘗試輸入部分車牌數字（例如 4 碼數字）、姓名關鍵字，或切換至「全部」分類。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (viewMode === "cards") {
+        resultsContainer.innerHTML = `
+          <div class="cards-grid">
+            ${list.map(rec => `
+              <article class="card">
+                <div class="card-top">
+                  <div class="person-title">
+                    <span class="person-name">${highlightText(rec.name, tokens)}</span>
+                    ${rec.code ? `<span class="person-code">#${highlightText(rec.code, tokens)}</span>` : ""}
+                  </div>
+                  <span class="cat-badge ${getCategoryBadgeClass(rec.category)}">${escapeHtml(rec.category)}</span>
+                </div>
+
+                <div class="card-meta">
+                  <div class="meta-item">
+                    <span class="meta-label">地點／組別：</span>
+                    <span>${rec.location ? highlightText(rec.location, tokens) : '<span style="color:#94a3b8">未填寫</span>'}</span>
+                  </div>
+                  ${rec.passNo ? `
+                    <div class="meta-item">
+                      <span class="meta-label">通行證：</span>
+                      <span class="pass-badge">${highlightText(rec.passNo, tokens)}</span>
+                    </div>
+                  ` : ""}
+                </div>
+
+                ${renderPlatesHtml(rec, tokens)}
+
+                <div class="card-footer">
+                  <button type="button" class="icon-btn copy-msg" data-notify-id="${escapeHtml(rec.id)}" title="複製移車通知文字">
+                    📋 複製通知
+                  </button>
+                  <div class="card-actions">
+                    <button type="button" class="icon-btn" data-edit-id="${escapeHtml(rec.id)}">編輯</button>
+                    <button type="button" class="icon-btn del" data-del-id="${escapeHtml(rec.id)}">刪除</button>
+                  </div>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        resultsContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>類別</th>
+                  <th>編號</th>
+                  <th>姓名</th>
+                  <th>地點／組別</th>
+                  <th>車牌號碼</th>
+                  <th>通行證</th>
+                  <th class="no-print">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(rec => `
+                  <tr>
+                    <td><span class="cat-badge ${getCategoryBadgeClass(rec.category)}">${escapeHtml(rec.category)}</span></td>
+                    <td><span style="font-family:var(--font-mono);color:var(--text-muted)">${rec.code ? highlightText(rec.code, tokens) : "—"}</span></td>
+                    <td><strong>${highlightText(rec.name, tokens)}</strong></td>
+                    <td>${rec.location ? highlightText(rec.location, tokens) : '<span style="color:#94a3b8">—</span>'}</td>
+                    <td>${renderPlatesHtml(rec, tokens)}</td>
+                    <td>${rec.passNo ? `<span class="pass-badge">${highlightText(rec.passNo, tokens)}</span>` : '<span style="color:#94a3b8">—</span>'}</td>
+                    <td class="no-print">
+                      <div class="card-actions">
+                        <button type="button" class="icon-btn copy-msg" data-notify-id="${escapeHtml(rec.id)}" title="複製通知文字">複製通知</button>
+                        <button type="button" class="icon-btn" data-edit-id="${escapeHtml(rec.id)}">編輯</button>
+                        <button type="button" class="icon-btn del" data-del-id="${escapeHtml(rec.id)}">刪除</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Bind result events
+      resultsContainer.querySelectorAll("[data-copy-plate]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          copyToClipboard(btn.dataset.copyPlate, `已複製車牌：${btn.dataset.copyPlate}`);
+        });
+      });
+
+      resultsContainer.querySelectorAll("[data-notify-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rec = records.find(r => r.id === btn.dataset.notifyId);
+          if (rec) copyToClipboard(buildNotifyMessage(rec), "已複製移車通知訊息，可直接貼到 LINE");
+        });
+      });
+
+      resultsContainer.querySelectorAll("[data-edit-id]").forEach(btn => {
+        btn.addEventListener("click", () => openEditModal(btn.dataset.editId));
+      });
+
+      resultsContainer.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.addEventListener("click", () => deleteRecord(btn.dataset.delId));
+      });
+    }
+
+    function render() {
+      const { list, tokens } = getFilteredRecords();
+      renderTabs();
+      renderSummary(list);
+      renderResults(list, tokens);
+      clearSearchBtn.classList.toggle("visible", searchQuery.length > 0);
+      viewCardsBtn.classList.toggle("active", viewMode === "cards");
+      viewTableBtn.classList.toggle("active", viewMode === "table");
+      updateModifiedIndicator();
+    }
+
+    // Modal handlers
+    function openAddModal() {
+      modalTitle.textContent = "新增車輛資料";
+      editIdInput.value = "";
+      recordForm.reset();
+      if (activeCategory !== "全部") {
+        fCategory.value = activeCategory;
+      }
+      recordModal.classList.add("open");
+      setTimeout(() => fName.focus(), 50);
+    }
+
+    function openEditModal(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      modalTitle.textContent = "編輯車輛資料";
+      editIdInput.value = rec.id;
+      fCategory.value = rec.category;
+      fCode.value = rec.code || "";
+      fName.value = rec.name || "";
+      fLocation.value = rec.location || "";
+      fPlate1.value = rec.plate1 || "";
+      fPlate2.value = rec.plate2 || "";
+      fPassNo.value = rec.passNo || "";
+      recordModal.classList.add("open");
+      setTimeout(() => fName.focus(), 50);
+    }
+
+    function closeModal() {
+      recordModal.classList.remove("open");
+    }
+
+    function deleteRecord(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      if (!confirm(`確定要刪除「${rec.name}（${rec.plate1}）」這筆資料嗎？`)) return;
+      records = records.filter(r => r.id !== id);
+      saveRecords();
+      render();
+      showToast(`已刪除 ${rec.name} 的資料`);
+    }
+
+    recordForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const id = editIdInput.value;
+      const item = {
+        id: id || `custom-${Date.now()}`,
+        category: fCategory.value,
+        sourceSheet: fCategory.value,
+        code: fCode.value.trim(),
+        name: fName.value.trim(),
+        location: fLocation.value.trim(),
+        plate1: fPlate1.value.trim().toUpperCase().replace(/\s+/g, ""),
+        plate2: fPlate2.value.trim().toUpperCase().replace(/\s+/g, ""),
+        passNo: fPassNo.value.trim()
+      };
+
+      if (!item.name || !item.plate1) {
+        showToast("姓名與車牌一為必填欄位");
+        return;
+      }
+
+      if (id) {
+        records = records.map(r => (r.id === id ? item : r));
+        showToast(`已更新 ${item.name} 的資料`);
+      } else {
+        records.unshift(item);
+        showToast(`已新增 ${item.name} 的資料`);
+      }
+
+      saveRecords();
+      closeModal();
+      render();
+    });
+
+    // Export CSV (UTF-8 BOM)
+    function exportCsv() {
+      const { list } = getFilteredRecords();
+      const headers = ["類別", "編號", "姓名", "地點/組別", "車牌一", "車牌二", "通行證編號"];
+      const rows = list.map(r => [
+        r.category, r.code, r.name, r.location, r.plate1, r.plate2, r.passNo
+      ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `校園車輛名冊_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${list.length} 筆資料為 CSV`);
+    }
+
+    // Export JSON Backup
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `校園車輛名冊備份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已下載完整 JSON 備份檔");
+    }
+
+    // Import JSON
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed) || !parsed.every(r => r && typeof r.name === "string")) {
+            throw new Error("格式不正確");
+          }
+          records = parsed.map((r, idx) => ({
+            id: r.id || `imported-${Date.now()}-${idx}`,
+            category: r.category || "教職人員",
+            sourceSheet: r.sourceSheet || r.category || "",
+            code: String(r.code || ""),
+            name: String(r.name || ""),
+            location: String(r.location || ""),
+            plate1: String(r.plate1 || ""),
+            plate2: String(r.plate2 || ""),
+            passNo: String(r.passNo || "")
+          }));
+          saveRecords();
+          render();
+          showToast(`成功匯入 ${records.length} 筆資料`);
+        } catch (err) {
+          showToast("匯入失敗：請選擇有效的備份 JSON 檔案");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // Global Event Listeners
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      searchInput.focus();
+      render();
+    });
+
+    sortSelect.addEventListener("change", e => {
+      sortMode = e.target.value;
+      render();
+    });
+
+    viewCardsBtn.addEventListener("click", () => {
+      viewMode = "cards";
+      render();
+    });
+
+    viewTableBtn.addEventListener("click", () => {
+      viewMode = "table";
+      render();
+    });
+
+    document.getElementById("addRecordBtn").addEventListener("click", openAddModal);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("backupJsonBtn").addEventListener("click", exportJson);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+    recordModal.addEventListener("click", e => {
+      if (e.target === recordModal) closeModal();
+    });
+
+    resetDataBtn.addEventListener("click", () => {
+      if (!confirm("確定要放棄所有本機新增與修改，還原為初始的 130 筆名冊嗎？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      records = INITIAL_DATA.map(r => ({ ...r }));
+      render();
+      showToast("已還原為原始名冊");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (recordModal.classList.contains("open")) {
+          closeModal();
+        } else if (searchQuery) {
+          searchQuery = "";
+          searchInput.value = "";
+          render();
+        }
+      } else if (e.key === "/" && document.activeElement !== searchInput && !recordModal.classList.contains("open")) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
